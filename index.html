@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>등고선 탐험 교실</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/variable/woff2/SUIT-Variable.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="app-topbar">
+            <div class="topbar-left">
+                <button type="button" class="ghost-button compact-back is-hidden" id="back-to-home">활동 선택</button>
+                <div class="topbar-copy">
+                    <p class="eyebrow">초4 등고선 웹앱</p>
+                    <h1 id="screen-title">활동 선택</h1>
+                </div>
+            </div>
+            <p id="screen-subtitle" class="topbar-subtitle">원하는 활동 하나를 골라 넓은 화면으로 바로 들어가세요.</p>
+        </header>
+
+        <section id="home-screen" class="home-screen">
+            <div class="home-hero">
+                <p class="section-kicker">오늘의 수업</p>
+                <h2>등고선을 3단계로 익혀 보세요.</h2>
+                <p>크롬북 화면을 아끼기 위해 활동 선택 후에는 상단을 최소화하고, 선택한 활동에만 집중하도록 구성했습니다.</p>
+            </div>
+
+            <div class="choice-grid">
+                <button type="button" class="choice-card" data-home-target="lab">
+                    <span class="choice-step">1</span>
+                    <strong>개념 실험실</strong>
+                    <p>산 모양과 높이를 바꾸면서 2D/3D 등고선을 바로 비교합니다.</p>
+                </button>
+                <button type="button" class="choice-card" data-home-target="draw">
+                    <span class="choice-step">2</span>
+                    <strong>직접 그리기</strong>
+                    <p>산과 강을 손으로 그리면 자동으로 등고선이 만들어집니다.</p>
+                </button>
+                <button type="button" class="choice-card" data-home-target="real">
+                    <span class="choice-step">3</span>
+                    <strong>실제 지도 탐험</strong>
+                    <p>실제 지도를 눌러 주변 지형의 등고선을 불러옵니다.</p>
+                </button>
+            </div>
+        </section>
+
+        <header class="app-header">
+            <div class="brand-block">
+                <p class="eyebrow">4학년 사회 · 지형 학습 웹앱</p>
+                <h1>등고선 탐험 교실</h1>
+                <p class="brand-copy">산을 관찰하고, 직접 만들고, 실제 지도를 눌러 등고선을 읽는 3단계 수업용 앱</p>
+            </div>
+            <div class="header-card">
+                <p class="header-card-title">수업 흐름</p>
+                <div class="step-row">
+                    <span>1. 개념 실험</span>
+                    <span>2. 내가 그리기</span>
+                    <span>3. 실제 지도 탐험</span>
+                </div>
+            </div>
+        </header>
+
+        <nav class="tab-bar" aria-label="주요 탭">
+            <button type="button" class="tab-button is-active" data-tab-target="lab">1. 개념 실험실</button>
+            <button type="button" class="tab-button" data-tab-target="draw">2. 직접 그리기</button>
+            <button type="button" class="tab-button" data-tab-target="real">3. 실제 지도 탐험</button>
+        </nav>
+
+        <main id="workspace-shell" class="tab-host is-hidden">
+            <section class="tab-panel is-active" data-tab-panel="lab">
+                <aside class="control-panel">
+                    <div class="panel-card">
+                        <p class="section-kicker">학습지 저장</p>
+                        <label class="field-label" for="lab-name-input">학생 이름</label>
+                        <input id="lab-name-input" class="text-input" type="text" placeholder="이름을 입력하세요">
+                        <div class="button-row">
+                            <button type="button" class="primary-button" id="lab-download-button">JPG 저장</button>
+                            <button type="button" class="ghost-button" id="lab-reset-button">기본값</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">보기 방식</p>
+                        <div class="segmented-row">
+                            <button type="button" class="view-button" id="lab-view-2d">2D 지형도</button>
+                            <button type="button" class="view-button is-active" id="lab-view-3d">3D 입체</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">산 모양 선택</p>
+                        <div class="style-grid">
+                            <button type="button" class="style-button is-active" data-lab-style="standard">표준 3봉</button>
+                            <button type="button" class="style-button" data-lab-style="baekdu">백두산형</button>
+                            <button type="button" class="style-button" data-lab-style="halla">한라산형</button>
+                            <button type="button" class="style-button" data-lab-style="seorak">설악산형</button>
+                            <button type="button" class="style-button style-button-wide" data-lab-style="mai">마이산형</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">봉우리 높이</p>
+                        <div class="slider-group">
+                            <label class="slider-label" for="lab-height-1"><span id="lab-height-1-label">제1봉우리 (중앙)</span><strong id="lab-height-1-value">50m</strong></label>
+                            <input id="lab-height-1" type="range" min="10" max="80" value="50">
+                        </div>
+                        <div class="slider-group">
+                            <label class="slider-label" for="lab-height-2"><span id="lab-height-2-label">제2봉우리 (우측)</span><strong id="lab-height-2-value">40m</strong></label>
+                            <input id="lab-height-2" type="range" min="10" max="80" value="40">
+                        </div>
+                        <div class="slider-group">
+                            <label class="slider-label" for="lab-height-3"><span id="lab-height-3-label">제3봉우리 (좌측)</span><strong id="lab-height-3-value">30m</strong></label>
+                            <input id="lab-height-3" type="range" min="10" max="80" value="30">
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">지형 성질</p>
+                        <div class="slider-group">
+                            <label class="slider-label" for="lab-slope"><span>경사도</span><strong id="lab-slope-value">보통</strong></label>
+                            <input id="lab-slope" type="range" min="1" max="10" value="5">
+                        </div>
+                        <div class="slider-group">
+                            <label class="slider-label" for="lab-ridge"><span>능선 뻗침</span><strong id="lab-ridge-value">중간</strong></label>
+                            <input id="lab-ridge" type="range" min="0" max="1.5" step="0.1" value="0.7">
+                        </div>
+                        <div class="slider-group">
+                            <label class="slider-label" for="lab-valley"><span>계곡 파임</span><strong id="lab-valley-value">중간</strong></label>
+                            <input id="lab-valley" type="range" min="0" max="1.5" step="0.1" value="0.7">
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">관찰 도움말</p>
+                        <ul class="helper-list">
+                            <li>등고선 간격이 좁으면 경사가 가파릅니다.</li>
+                            <li>능선은 바깥으로, 계곡은 안쪽으로 굽은 모양이 잘 나타납니다.</li>
+                            <li>2D와 3D를 번갈아 보며 같은 지형을 비교해 보세요.</li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <div class="workspace-panel">
+                    <div class="sheet" id="lab-sheet">
+                        <div class="sheet-head">
+                            <div>
+                                <p class="sheet-kicker">탭 1 학습지</p>
+                                <h2>등고선 개념 실험실</h2>
+                                <p class="sheet-subcopy"><span id="lab-sheet-name">이름: ______</span> · <span class="today-label"></span></p>
+                            </div>
+                            <div class="stat-chip-group">
+                                <div class="stat-chip">
+                                    <span>산 모양</span>
+                                    <strong id="lab-style-text">표준 3봉</strong>
+                                </div>
+                                <div class="stat-chip">
+                                    <span>가장 높은 곳</span>
+                                    <strong id="lab-highest-text">50m</strong>
+                                </div>
+                                <div class="stat-chip">
+                                    <span>관찰 포인트</span>
+                                    <strong id="lab-observation-text">중앙 봉우리가 가장 높아요.</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sheet-grid sheet-grid-two">
+                            <article class="sheet-card">
+                                <div class="card-title-row">
+                                    <h3>입체 지형 보기</h3>
+                                    <span id="lab-view-caption" class="pill-label">3D 관찰 중</span>
+                                </div>
+                                <div id="lab-3d-container" class="render-surface"></div>
+                            </article>
+
+                            <article class="sheet-card">
+                                <div class="card-title-row">
+                                    <h3>등고선 지도</h3>
+                                    <span class="pill-label">자동 생성</span>
+                                </div>
+                                <canvas id="lab-contour-canvas" width="520" height="400"></canvas>
+                            </article>
+                        </div>
+
+                        <div class="note-strip">
+                            <div class="note-card">
+                                <strong>높이색</strong>
+                                <span>낮은 곳은 연두, 높은 곳은 갈색으로 표시됩니다.</span>
+                            </div>
+                            <div class="note-card">
+                                <strong>주요 변화</strong>
+                                <span id="lab-note-text">경사도와 능선 설정에 따라 선의 간격과 모양이 달라져요.</span>
+                            </div>
+                            <div class="note-card">
+                                <strong>나의 한 줄 정리</strong>
+                                <span>등고선은 같은 높이를 잇는 선이다.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab-panel" data-tab-panel="draw">
+                <aside class="control-panel">
+                    <div class="panel-card">
+                        <p class="section-kicker">학습지 저장</p>
+                        <label class="field-label" for="draw-name-input">학생 이름</label>
+                        <input id="draw-name-input" class="text-input" type="text" placeholder="이름을 입력하세요">
+                        <div class="button-row">
+                            <button type="button" class="primary-button" id="draw-download-button">JPG 저장</button>
+                            <button type="button" class="ghost-button" id="draw-sample-button">예시 지형</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">그리기 도구</p>
+                        <div class="tool-grid">
+                            <button type="button" class="tool-button is-active" data-draw-tool="mountain">산 올리기</button>
+                            <button type="button" class="tool-button" data-draw-tool="plateau">고원 만들기</button>
+                            <button type="button" class="tool-button" data-draw-tool="river">강 파기</button>
+                            <button type="button" class="tool-button" data-draw-tool="flatten">평탄화</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">브러시 설정</p>
+                        <div class="slider-group">
+                            <label class="slider-label" for="draw-brush-size"><span>브러시 크기</span><strong id="draw-brush-size-value">12칸</strong></label>
+                            <input id="draw-brush-size" type="range" min="4" max="20" value="12">
+                        </div>
+                        <div class="slider-group">
+                            <label class="slider-label" for="draw-brush-power"><span>높낮이 세기</span><strong id="draw-brush-power-value">보통</strong></label>
+                            <input id="draw-brush-power" type="range" min="1" max="10" value="6">
+                        </div>
+                        <div class="slider-group">
+                            <label class="slider-label" for="draw-contour-interval"><span>등고선 간격</span><strong id="draw-interval-value">6m</strong></label>
+                            <input id="draw-contour-interval" type="range" min="2" max="12" value="6">
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">결과 보기</p>
+                        <div class="segmented-row">
+                            <button type="button" class="view-button is-active" id="draw-view-2d">2D 등고선</button>
+                            <button type="button" class="view-button" id="draw-view-3d">3D 입체</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">편집</p>
+                        <div class="button-row">
+                            <button type="button" class="ghost-button" id="draw-smooth-button">부드럽게</button>
+                            <button type="button" class="ghost-button" id="draw-clear-button">전체 지우기</button>
+                        </div>
+                        <ul class="helper-list">
+                            <li>왼쪽 그림판에 산과 강을 직접 그리면 오른쪽 등고선이 바로 바뀝니다.</li>
+                            <li>강 도구는 파란 물길을 만들면서 주변 높이를 낮춥니다.</li>
+                            <li>고원 도구는 넓고 평평한 높은 땅을 만듭니다.</li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <div class="workspace-panel">
+                    <div class="sheet" id="draw-sheet">
+                        <div class="sheet-head">
+                            <div>
+                                <p class="sheet-kicker">탭 2 학습지</p>
+                                <h2>내가 만드는 등고선 지도</h2>
+                                <p class="sheet-subcopy"><span id="draw-sheet-name">이름: ______</span> · <span class="today-label"></span></p>
+                            </div>
+                            <div class="stat-chip-group">
+                                <div class="stat-chip">
+                                    <span>가장 높은 곳</span>
+                                    <strong id="draw-highest-text">0m</strong>
+                                </div>
+                                <div class="stat-chip">
+                                    <span>가장 낮은 곳</span>
+                                    <strong id="draw-lowest-text">0m</strong>
+                                </div>
+                                <div class="stat-chip">
+                                    <span>물길 수</span>
+                                    <strong id="draw-river-text">0칸</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sheet-grid sheet-grid-two">
+                            <article class="sheet-card">
+                                <div class="card-title-row">
+                                    <h3>내가 그린 높이 지도</h3>
+                                    <span class="pill-label">드래그로 그리기</span>
+                                </div>
+                                <canvas id="draw-editor-canvas" width="520" height="400"></canvas>
+                            </article>
+
+                            <article class="sheet-card">
+                                <div class="card-title-row">
+                                    <h3 id="draw-result-title">자동 등고선 결과</h3>
+                                    <span id="draw-result-pill" class="pill-label">2D 보기</span>
+                                </div>
+                                <canvas id="draw-contour-canvas" width="520" height="400"></canvas>
+                                <div id="draw-3d-container" class="render-surface is-hidden"></div>
+                            </article>
+                        </div>
+
+                        <div class="note-strip">
+                            <div class="note-card">
+                                <strong>관찰 질문</strong>
+                                <span>내가 만든 강은 등고선을 어떤 방향으로 휘게 만들었나요?</span>
+                            </div>
+                            <div class="note-card">
+                                <strong>탐구 메모</strong>
+                                <span id="draw-note-text">산을 높일수록 등고선이 더 촘촘해집니다.</span>
+                            </div>
+                            <div class="note-card">
+                                <strong>학습 팁</strong>
+                                <span>산, 고원, 강을 함께 배치하면 실제 지도와 비슷한 모습이 됩니다.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab-panel" data-tab-panel="real">
+                <aside class="control-panel">
+                    <div class="panel-card">
+                        <p class="section-kicker">장소 찾기</p>
+                        <label class="field-label" for="real-search-input">지역명 검색</label>
+                        <div class="search-row">
+                            <input id="real-search-input" class="text-input" type="text" placeholder="예: 한라산, 설악산, 서울">
+                            <button type="button" class="primary-button compact" id="real-search-button">검색</button>
+                        </div>
+                        <div id="real-search-results" class="search-results"></div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">빠른 탐험</p>
+                        <div class="tool-grid">
+                            <button type="button" class="tool-button" data-real-preset="halla" data-lat="33.3617" data-lon="126.5292">한라산</button>
+                            <button type="button" class="tool-button" data-real-preset="seorak" data-lat="38.1194" data-lon="128.4656">설악산</button>
+                            <button type="button" class="tool-button" data-real-preset="baekdu" data-lat="42.0065" data-lon="128.0589">백두산</button>
+                            <button type="button" class="tool-button" data-real-preset="grandcanyon" data-lat="36.1069" data-lon="-112.1129">그랜드캐니언</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">불러오기 설정</p>
+                        <label class="field-label" for="real-area-size">탐색 범위</label>
+                        <select id="real-area-size" class="select-input">
+                            <option value="2">가까이 보기 (2km)</option>
+                            <option value="4" selected>표준 보기 (4km)</option>
+                            <option value="6">넓게 보기 (6km)</option>
+                        </select>
+                        <div class="slider-group">
+                            <label class="slider-label" for="real-contour-interval"><span>등고선 간격</span><strong id="real-interval-value">20m</strong></label>
+                            <input id="real-contour-interval" type="range" min="10" max="80" step="5" value="20">
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <p class="section-kicker">이용 방법</p>
+                        <ul class="helper-list">
+                            <li>지도를 클릭하면 그 주변의 실제 고도 자료를 읽어와 등고선을 만듭니다.</li>
+                            <li>검색 결과를 누르면 그 장소로 이동하고 바로 분석할 수 있습니다.</li>
+                            <li>실제 자료는 인터넷 연결 상태와 API 응답에 따라 약간의 시간이 걸릴 수 있습니다.</li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <div class="workspace-panel">
+                    <div class="sheet">
+                        <div class="sheet-head">
+                            <div>
+                                <p class="sheet-kicker">탭 3 탐험</p>
+                                <h2>실제 지도에서 등고선 읽기</h2>
+                                <p class="sheet-subcopy">지도를 누르거나 검색해서 실제 지형의 높낮이를 확인해 보세요.</p>
+                            </div>
+                            <div class="stat-chip-group">
+                                <div class="stat-chip">
+                                    <span>선택 위치</span>
+                                    <strong id="real-location-text">아직 선택 전</strong>
+                                </div>
+                                <div class="stat-chip">
+                                    <span>최고 / 최저</span>
+                                    <strong id="real-range-text">-</strong>
+                                </div>
+                                <div class="stat-chip">
+                                    <span>중심 고도</span>
+                                    <strong id="real-center-text">-</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sheet-grid sheet-grid-two">
+                            <article class="sheet-card map-card">
+                                <div class="card-title-row">
+                                    <h3>실제 지도</h3>
+                                    <span class="pill-label">클릭하여 불러오기</span>
+                                </div>
+                                <div id="real-map" class="map-surface"></div>
+                            </article>
+
+                            <article class="sheet-card">
+                                <div class="card-title-row">
+                                    <h3>실제 지형 등고선</h3>
+                                    <span class="pill-label">실제 고도 샘플 기반</span>
+                                </div>
+                                <canvas id="real-contour-canvas" width="520" height="400"></canvas>
+                            </article>
+                        </div>
+
+                        <div class="note-strip">
+                            <div class="note-card">
+                                <strong>탐험 상태</strong>
+                                <span id="real-status-text">탭을 열고 지도를 클릭하면 실제 고도를 불러옵니다.</span>
+                            </div>
+                            <div class="note-card">
+                                <strong>읽는 법</strong>
+                                <span>높은 곳일수록 갈색, 낮은 곳일수록 연두색이며, 선 간격이 좁을수록 급한 지형입니다.</span>
+                            </div>
+                            <div class="note-card">
+                                <strong>수업 연결</strong>
+                                <span>직접 만든 등고선 지도와 실제 산의 등고선을 비교해 보세요.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>
