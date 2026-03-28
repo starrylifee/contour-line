@@ -269,8 +269,8 @@
             drawRefs.view3dButton.classList.toggle("is-active", !is2d);
             drawRefs.contourCanvas.classList.toggle("is-hidden", !is2d);
             drawRefs.container3d.classList.toggle("is-hidden", is2d);
-            drawRefs.resultTitle.textContent = is2d ? "?먮룞 ?깃퀬??寃곌낵" : "?낆껜 吏??寃곌낵";
-            drawRefs.resultPill.textContent = is2d ? "2D 蹂닿린" : "3D 蹂닿린";
+            drawRefs.resultTitle.textContent = is2d ? "자동 등고선 결과" : "입체 지형 결과";
+            drawRefs.resultPill.textContent = is2d ? "2D 보기" : "3D 보기";
 
             if (!is2d && isActive) {
                 draw3d.camera.position.set(98, 74, 110);
